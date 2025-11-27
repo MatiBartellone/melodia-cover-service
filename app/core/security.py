@@ -1,41 +1,54 @@
-from jose import jwt, JWTError
-from fastapi import HTTPException, status, Header
-from typing import Optional
+from typing import Any
+from app.errors.exceptions import AuthenticationError
+from fastapi import Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jose import jwt, exceptions
 from app.core.config import settings
 
-def verify_token(authorization: Optional[str] = Header(None)) -> dict:
-    """
-    Verifica el token JWT del header Authorization.
-    """
-    if not authorization:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token no proporcionado"
-        )
-    
+security = HTTPBearer(auto_error=False)
+
+def _verify_jwt(token: str) -> dict[str, Any]:
     try:
-        # Extraer el token del header "Bearer <token>"
-        scheme, token = authorization.split()
-        if scheme.lower() != "bearer":
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Esquema de autenticación inválido"
-            )
-        
-        # Decodificar el token
         payload = jwt.decode(
             token,
-            settings.jwt_secret_key,
-            algorithms=[settings.jwt_algorithm]
+            settings.AUTH_SECRET,
+            algorithms=[settings.AUTH_ALGORITHM],
+            issuer=settings.AUTH_ISSUER,
+            options={
+                "require_exp": True,
+                "require_iat": True,
+                "require_iss": True,
+                "verify_aud": False,
+                "leeway": 5,
+            },
         )
         return payload
-    except JWTError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token inválido"
-        )
-    except ValueError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Formato de token inválido"
-        )
+    except exceptions.ExpiredSignatureError:
+        raise AuthenticationError("El token ha expirado")
+    except exceptions.JWTClaimsError as e:
+        raise AuthenticationError(f"Token invalido 'claims': {str(e)}")
+    except exceptions.JWTError as e:
+        raise AuthenticationError(f"Token invalido: {str(e)}")
+
+def get_jwt_payload(
+    creds: HTTPAuthorizationCredentials | None = Depends(security),
+) -> dict[str, Any]:
+    if (
+        creds is None
+        or (creds.scheme or "").lower() != "bearer"
+        or not creds.credentials
+    ):
+        raise AuthenticationError("Token de autenticación invalido o no proporcionado")
+    token = creds.credentials
+    return _verify_jwt(token)
+
+def get_current_user_id(payload: dict[str, Any] = Depends(get_jwt_payload)) -> str:
+    user_id = payload.get("user_id")
+    if not user_id:
+        raise AuthenticationError("Token invalido: user_id faltante")
+    return user_id
+
+def require_admin(payload: dict[str, Any] = Depends(get_jwt_payload)) -> dict[str, Any]:
+    if payload.get("role") != "admin":
+        raise AuthenticationError("Se requiere privilegios de administrador")
+    return payload

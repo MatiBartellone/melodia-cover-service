@@ -17,7 +17,7 @@ async def lifespan(_: FastAPI):
     
 app = FastAPI(
     title="Cover Service",
-    description="API para gestionar portadas de canciones, álbumes y playlists.",
+    description="API para gestionar creacion de covers de canciones.",
     version="1.0.0",
     lifespan=lifespan
 )

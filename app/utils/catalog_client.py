@@ -15,8 +15,8 @@ class CatalogClient:
     """Cliente para interactuar con el servicio de Catalog"""
     
     def __init__(self):
-        self.base_url = settings.traefik_url
-        self.artist_id = settings.catalog_artist_id
+        self.base_url = settings.ROUTER_URL
+        self.artist_id = settings.CATALOG_ARTIST_ID
     
     async def get_song_metadata(self, song_id: str) -> Dict[str, Any]:
         """

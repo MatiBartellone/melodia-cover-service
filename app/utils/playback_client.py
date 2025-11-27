@@ -13,8 +13,8 @@ class PlaybackClient:
     """Cliente para interactuar con el servicio de Playback"""
     
     def __init__(self):
-        self.base_url = settings.traefik_url
-        self.temp_path = Path(settings.temp_audio_path)
+        self.base_url = settings.ROUTER_URL
+        self.temp_path = Path(settings.TEMP_AUDIO_PATH)
         self.temp_path.mkdir(parents=True, exist_ok=True)
     
     async def get_song_audio(self, song_id: str) -> str:

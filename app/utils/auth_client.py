@@ -13,9 +13,9 @@ class AuthClient:
     """Cliente para interactuar con el servicio de autenticación"""
     
     def __init__(self):
-        self.base_url = settings.traefik_url
-        self.username = settings.auth_service_username
-        self.password = settings.auth_service_password
+        self.base_url = settings.ROUTER_URL
+        self.username = settings.AUTH_SERVICE_USERNAME
+        self.password = settings.AUTH_SERVICE_PASSWORD
         self._token: Optional[str] = None
         self._token_expiry: Optional[datetime] = None
     

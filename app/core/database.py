@@ -1,7 +1,7 @@
 from sqlmodel import create_engine, Session, SQLModel
 from app.core.config import settings
 
-engine = create_engine(settings.database_url, echo=True)
+engine = create_engine(settings.DATABASE_URL, echo=True)
 
 def get_session():
     with Session(engine) as session:
@@ -38,21 +38,21 @@ def _init_voice_models():
             VoiceModel(
                 id="peppa_pig",
                 name="Peppa Pig (Español Latino)",
-                model_path=f"{settings.voice_models_path}/peppa_pig.pth",
+                model_path=f"{settings.VOICE_MODELS_PATH}/peppa_pig.pth",
                 language="es_LA",
                 enabled=True
             ),
             VoiceModel(
                 id="freddy_mercury",
                 name="Freddy Mercury",
-                model_path=f"{settings.voice_models_path}/freddy_mercury.pth",
+                model_path=f"{settings.VOICE_MODELS_PATH}/freddy_mercury.pth",
                 language="en",
                 enabled=True
             ),
             VoiceModel(
                 id="homero_simpson",
                 name="Homero Simpson (Español Latino)",
-                model_path=f"{settings.voice_models_path}/homero_simpson.pth",
+                model_path=f"{settings.VOICE_MODELS_PATH}/homero_simpson.pth",
                 language="es_LA",
                 enabled=True
             )

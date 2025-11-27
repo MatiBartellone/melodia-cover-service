@@ -1,49 +1,58 @@
 from pydantic_settings import BaseSettings
 from typing import Optional
+import os
 
 class Settings(BaseSettings):
     # Database
-    database_url: str
+    COVER_DATABASE_USER: str = "postgres"
+    COVER_DATABASE_PASSWORD: str = "postgres"
+    COVER_DATABASE_HOST: str = "cover-db"
+    COVER_DATABASE_PORT: str = "5432"
+    COVER_DATABASE_NAME: str = "melodia_cover"
     
-    # JWT
-    jwt_secret_key: str
-    jwt_algorithm: str = "HS256"
+    # JWT/Seguridad
+    AUTH_SECRET: str = "dev-secret"
+    AUTH_ISSUER: str = "auth-service"
+    AUTH_ALGORITHM: str = "HS256"
     
     # Service
-    port: int = 8090
-    service_name: str = "melodia-cover-service"
+    PORT: int = 8090
+    SERVICE_NAME: str = "melodia-cover-service"
     
     # Traefik (API Gateway)
-    traefik_url: str = "http://traefik:8080"
+    ROUTER_URL: str = os.getenv("ROUTER_URL", "http://traefik:8080")
     
     # Auth Service (via Traefik)
-    auth_service_username: str
-    auth_service_password: str
+    AUTH_SERVICE_USERNAME: str
+    AUTH_SERVICE_PASSWORD: str
     
     # Catalog Service (via Traefik)
-    catalog_artist_id: str
+    CATALOG_ARTIST_ID: str
     
     # Cloudflare R2
-    r2_account_id: str
-    r2_access_key_id: str
-    r2_secret_access_key: str
-    r2_bucket: str = "melodia-covers"
-    r2_endpoint: str
-    r2_public_url: str
+    R2_ACCOUNT_ID: str
+    R2_ACCESS_KEY_ID: str
+    R2_SECRET_ACCESS_KEY: str
+    R2_BUCKET: str = "melodia-covers"
+    R2_ENDPOINT: str
+    R2_PUBLIC_URL: str
     
     # Voice Models
-    voice_models_path: str = "/app/models"
-    enable_gpu: bool = False
+    VOICE_MODELS_PATH: str = "/app/models"
+    ENABLE_GPU: bool = False
     
     # Processing
-    max_concurrent_jobs: int = 2
-    temp_audio_path: str = "/tmp/covers"
+    MAX_CONCURRENT_JOBS: int = 2
+    TEMP_AUDIO_PATH: str = "/tmp/covers"
     
     # New Relic (optional)
-    new_relic_license_key: Optional[str] = None
+    NEW_RELIC_LICENSE_KEY: Optional[str] = None
     
-    class Config:
-        env_file = ".env"
-        case_sensitive = False
+    @property
+    def DATABASE_URL(self) -> str:
+        return (
+            f"postgresql+psycopg://{self.COVER_DATABASE_USER}:{self.COVER_DATABASE_PASSWORD}"
+            f"@{self.COVER_DATABASE_HOST}:{self.COVER_DATABASE_PORT}/{self.COVER_DATABASE_NAME}"
+        )
 
 settings = Settings()

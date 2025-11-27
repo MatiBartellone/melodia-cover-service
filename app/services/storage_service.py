@@ -16,13 +16,13 @@ class StorageService:
         # Configurar cliente S3 para R2
         self.s3_client = boto3.client(
             's3',
-            endpoint_url=settings.r2_endpoint,
-            aws_access_key_id=settings.r2_access_key_id,
-            aws_secret_access_key=settings.r2_secret_access_key,
+            endpoint_url=settings.R2_ENDPOINT,
+            aws_access_key_id=settings.R2_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.R2_SECRET_ACCESS_KEY,
             region_name='auto'
         )
-        self.bucket = settings.r2_bucket
-        self.public_url = settings.r2_public_url
+        self.bucket = settings.R2_BUCKET
+        self.public_url = settings.R2_PUBLIC_URL
     
     def upload_audio(self, file_path: str, cover_id: UUID) -> tuple[str, str, int]:
         """
