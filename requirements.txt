@@ -1,0 +1,15 @@
+fastapi
+sqlmodel
+uvicorn
+pydantic
+pydantic-settings
+psycopg
+python-jose
+sqlalchemy
+psycopg2-binary
+pytest
+pytest-cov
+pytest-asyncio
+httpx
+faker
+newrelic
