@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings
-from typing import Optional
+
 import os
 
 class Settings(BaseSettings):
@@ -37,16 +37,8 @@ class Settings(BaseSettings):
     R2_ENDPOINT: str
     R2_PUBLIC_URL: str
     
-    # Voice Models
-    VOICE_MODELS_PATH: str = "/app/models"
-    ENABLE_GPU: bool = False
-    
     # Processing
-    MAX_CONCURRENT_JOBS: int = 2
     TEMP_AUDIO_PATH: str = "/tmp/covers"
-    
-    # New Relic (optional)
-    NEW_RELIC_LICENSE_KEY: Optional[str] = None
     
     @property
     def DATABASE_URL(self) -> str:

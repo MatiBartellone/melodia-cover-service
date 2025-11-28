@@ -8,18 +8,9 @@ services:
       - "${PORT}:${PORT}"
     environment:
       - HOST=0.0.0.0
-      - PORT=8090
       - ENVIRONMENT=development
       - LOG_LEVEL=INFO
-      - DATABASE_HOST=${COVER_DATABASE_HOST:-cover-db}
-      - DATABASE_NAME=${COVER_DATABASE_NAME}
-      - DATABASE_USER=${COVER_DATABASE_USER}
-      - DATABASE_PASSWORD=${COVER_DATABASE_PASSWORD}
-      - DATABASE_PORT=${COVER_DATABASE_PORT}
-      - NEW_RELIC_LICENSE_KEY=${NEW_RELIC_LICENSE_KEY}
-      - NEW_RELIC_APP_NAME=${NEW_RELIC_APP_NAME}
-      - NEW_RELIC_LOG=${NEW_RELIC_LOG}
-      - NEW_RELIC_LOG_LEVEL=${NEW_RELIC_LOG_LEVEL}
+
     networks:
       - melodia-net
 
