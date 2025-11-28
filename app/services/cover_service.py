@@ -100,8 +100,8 @@ class CoverService:
         logger.info(f"Publishing cover to catalog")
         return await catalog_client.create_song(
             title=f"{song_metadata.get('title', 'Unknown')}. COVER IA ({voice_info['name']})",
-            artists_ids=song_metadata.get('artists_ids', []),
-            artists_names=song_metadata.get('artists_names', ['Unknown']),
+            artists_ids=["2e673e9e-3312-4619-a58f-e05388be6d6b"],
+            artists_names=["Melodia AI"],
             audio_file_path=audio_path,
             collection_id=voice_info['collection_id'],
             regions=song_metadata.get('regions')
