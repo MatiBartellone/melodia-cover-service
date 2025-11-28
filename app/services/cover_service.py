@@ -1,6 +1,7 @@
 import logging
 from uuid import UUID, uuid4
 from typing import Optional
+from fastapi import BackgroundTasks
 
 from app.models.cover_model import Cover
 from app.repositories.cover_repository import cover_repository
@@ -20,29 +21,41 @@ logger = logging.getLogger(__name__)
 
 class CoverService:
     
-    async def create_cover(self, request: CreateCoverRequest) -> CreateCoverResponse:
+    async def create_cover(self, request: CreateCoverRequest, background_tasks: BackgroundTasks) -> CreateCoverResponse:
         existing = self._check_existing_cover(request.song_id, request.voice_model)
         if existing:
             return self._build_existing_response(existing)
         
-        song_metadata = await self._get_song_metadata(request.song_id)
-        
-        logger.info(f"Processing cover for song {request.song_id} with voice {request.voice_model}")
-        
-        final_audio_path = await self._process_audio(song_metadata)
-        
-        self._upload_audio(final_audio_path)
-        
-        generated_song_id = await self._publish_to_catalog(song_metadata, request.voice_model, final_audio_path)
-        
-        cover = self._save_cover(request.song_id, request.voice_model, generated_song_id)
+        # Iniciar procesamiento en segundo plano
+        background_tasks.add_task(self._process_cover_task, request)
         
         return CreateCoverResponse(
-            cover_id=cover.id,
-            generated_song_id=generated_song_id,
-            message="Cover creado exitosamente",
+            cover_id="pending",
+            generated_song_id="pending",
+            message="El cover se está creando en segundo plano. Estará listo en unos minutos.",
             is_new=True
         )
+
+    async def _process_cover_task(self, request: CreateCoverRequest):
+        try:
+            logger.info(f"Starting background processing for song {request.song_id} with voice {request.voice_model}")
+            
+            song_metadata = await self._get_song_metadata(request.song_id)
+            
+            final_audio_path = await self._process_audio(song_metadata)
+            
+            self._upload_audio(final_audio_path)
+            
+            generated_song_id = await self._publish_to_catalog(song_metadata, request.voice_model, final_audio_path)
+            
+            self._save_cover(request.song_id, request.voice_model, generated_song_id)
+            
+            logger.info(f"Background processing completed for song {request.song_id}")
+            
+        except Exception as e:
+            logger.error(f"Error in background processing for song {request.song_id}: {str(e)}")
+            # Aquí se podría implementar lógica para notificar el fallo o guardar un estado de error
+
 
     def _check_existing_cover(self, song_id: str, voice_model: str) -> Optional[Cover]:
         return cover_repository.find_by_song_and_voice(song_id, voice_model)
@@ -50,7 +63,7 @@ class CoverService:
     def _build_existing_response(self, cover: Cover) -> CreateCoverResponse:
         logger.info(f"Cover already exists: {cover.id}")
         return CreateCoverResponse(
-            cover_id=cover.id,
+            cover_id=cover.generated_song_id,
             generated_song_id=cover.generated_song_id,
             message="Cover ya existe",
             is_new=False

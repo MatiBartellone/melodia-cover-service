@@ -19,7 +19,7 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
         "id": "peppa_pig",
         "name": "Peppa Pig",
         "model_path": "/app/models/peppa_pig.pth",
-        "language": "es_LA",
+        "language": "español_LA",
         "description": "Voz de Peppa Pig en español latino",
         "collection_id": "692896b68888c47152e1ee29"
     },
@@ -27,7 +27,7 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
         "id": "freddy_mercury",
         "name": "Freddy Mercury",
         "model_path": "/app/models/freddy_mercury.pth",
-        "language": "en",
+        "language": "english",
         "description": "Voz del legendario cantante de Queen",
         "collection_id": "692896258888c47152e1ee27"
     },
@@ -35,7 +35,7 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
         "id": "homero_simpson",
         "name": "Homero Simpson",
         "model_path": "/app/models/homero_simpson.pth",
-        "language": "es_LA",
+        "language": "español_LA",
         "description": "Voz de Homero Simpson en español latino",
         "collection_id": "692896948888c47152e1ee28"
     }

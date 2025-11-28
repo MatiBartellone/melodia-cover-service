@@ -1,3 +1,15 @@
+import os
+
+# Configurar variables de entorno antes de importar la app
+os.environ["AUTH_SERVICE_USERNAME"] = "test_user"
+os.environ["AUTH_SERVICE_PASSWORD"] = "test_password"
+os.environ["CATALOG_ARTIST_ID"] = "test_artist_id"
+os.environ["R2_ACCOUNT_ID"] = "test_account_id"
+os.environ["R2_ACCESS_KEY_ID"] = "test_access_key"
+os.environ["R2_SECRET_ACCESS_KEY"] = "test_secret_key"
+os.environ["R2_ENDPOINT"] = "https://test.r2.cloudflarestorage.com"
+os.environ["R2_PUBLIC_URL"] = "https://test.r2.dev"
+
 import pytest
 from fastapi.testclient import TestClient
 from app.main import app
