@@ -12,6 +12,7 @@ class VoiceModelInfo(TypedDict):
     model_path: str
     language: str
     description: str
+    collection_id: str
 
 VOICE_MODELS: dict[str, VoiceModelInfo] = {
     "peppa_pig": {
@@ -19,21 +20,24 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
         "name": "Peppa Pig",
         "model_path": "/app/models/peppa_pig.pth",
         "language": "es_LA",
-        "description": "Voz de Peppa Pig en español latino"
+        "description": "Voz de Peppa Pig en español latino",
+        "collection_id": "692896b68888c47152e1ee29"
     },
     "freddy_mercury": {
         "id": "freddy_mercury",
         "name": "Freddy Mercury",
         "model_path": "/app/models/freddy_mercury.pth",
         "language": "en",
-        "description": "Voz del legendario cantante de Queen"
+        "description": "Voz del legendario cantante de Queen",
+        "collection_id": "692896258888c47152e1ee27"
     },
     "homero_simpson": {
         "id": "homero_simpson",
         "name": "Homero Simpson",
         "model_path": "/app/models/homero_simpson.pth",
         "language": "es_LA",
-        "description": "Voz de Homero Simpson en español latino"
+        "description": "Voz de Homero Simpson en español latino",
+        "collection_id": "692896948888c47152e1ee28"
     }
 }
 

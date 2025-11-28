@@ -3,9 +3,11 @@ from typing import Optional
 from datetime import datetime
 from uuid import UUID
 
+from app.core.voices import VoiceModelId
+
 class CreateCoverRequest(BaseModel):
     song_id: str = Field(..., description="ID de la canción original en catalog")
-    voice_model: str = Field(..., description="ID del modelo de voz a utilizar (peppa_pig, freddy_mercury, homero_simpson)")
+    voice_model: VoiceModelId = Field(..., description="ID del modelo de voz a utilizar")
 
 class VoiceModelResponse(BaseModel):
     id: str

@@ -51,13 +51,13 @@ class AuthClient:
                 response.raise_for_status()
                 
                 data = response.json()
-                self._token = data.get("token") or data.get("access_token")
+                self._token = data.get("access_token")
                 
                 if not self._token:
                     raise ValueError("No token found in auth response")
                 
                 # Asumir que el token expira en 1 hora (ajustar según sea necesario)
-                self._token_expiry = datetime.utcnow() + timedelta(hours=1)
+                self._token_expiry = datetime.utcnow() + timedelta(hours=10)
                 
                 logger.info("Successfully authenticated with auth service")
                 
