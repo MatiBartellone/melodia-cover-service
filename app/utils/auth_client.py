@@ -39,10 +39,10 @@ class AuthClient:
         """
         Realiza login en el servicio de autenticación.
         """
-        url = f"{self.base_url}/auth/login"
+        url = f"{self.base_url}/auth/admin/login"
         payload = {
-            "email": self.username,
-            "password": self.password
+            "username": "melodia",
+            "password": "admin"
         }
         
         try:
