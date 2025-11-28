@@ -23,7 +23,7 @@ class CoverResponse(BaseModel):
     created_at: datetime
 
 class CreateCoverResponse(BaseModel):
-    cover_id: UUID
+    cover_id: str
     generated_song_id: str
     message: str
     is_new: bool

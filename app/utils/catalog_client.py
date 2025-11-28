@@ -165,7 +165,7 @@ class CatalogClient:
             metadata["collection_id"] = collection_id
         
         try:
-            async with httpx.AsyncClient(timeout=120.0) as client:
+            async with httpx.AsyncClient(timeout=120.0, follow_redirects=True) as client:
                 headers = {"Authorization": f"Bearer {token}"}
                 
                 logger.info(f"Creating song in catalog: {title}")
