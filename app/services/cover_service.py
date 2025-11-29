@@ -16,10 +16,13 @@ from app.schemas.cover_schemas import (
 from app.core.voices import get_voice_model
 
 from app.errors.exceptions import InvalidCoverDataException, CoverNotFoundException
+from app.services.audio.separator import AudioSeparator
 
 logger = logging.getLogger(__name__)
 
 class CoverService:
+    def __init__(self):
+        self.separator = AudioSeparator()
     
     async def create_cover(self, request: CreateCoverRequest, background_tasks: BackgroundTasks) -> CreateCoverResponse:
         existing = self._check_existing_cover(request.song_id, request.voice_model)
@@ -82,9 +85,15 @@ class CoverService:
         original_audio_path = await catalog_client.get_song_audio(
             song_metadata.get('_id') or song_metadata.get('id')
         )
-        # TODO: Implementar procesamiento de audio con Demucs + RVC
-        # Por ahora usar el audio original como placeholder
-        return original_audio_path
+        
+        logger.info(f"Separating audio: {original_audio_path}")
+        vocals_path, instrumental_path = self.separator.separate(original_audio_path)
+        
+        logger.info(f"Audio separated. Vocals: {vocals_path}, Instrumental: {instrumental_path}")
+        
+        # Por ahora, para verificar la separación, devolvemos las voces (acapella)
+        # En el futuro, aquí iría la transformación de voz y la mezcla
+        return vocals_path
 
     def _upload_audio(self, audio_path: str):
         # Subir a R2
