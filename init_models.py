@@ -91,6 +91,7 @@ def download_model(s3_client, model_name: str):
             # Verificar tamaño
             size_mb = local_path.stat().st_size / (1024 * 1024)
             logger.info(f"   ✓ {file_name} downloaded ({size_mb:.2f} MB)")
+            logger.info(f"   📍 Saved to: {local_path.absolute()}")
             
         except Exception as e:
             logger.error(f"   ✗ Failed to download {file_name}: {e}")
