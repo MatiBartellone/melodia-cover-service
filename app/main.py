@@ -1,10 +1,21 @@
 import os
+import logging
+import sys
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from app.api.v1.cover_router import router as cover_router
 from app.errors.middleware import Middleware
 from app.core.database import init_db
 from sqlalchemy.exc import ProgrammingError
+
+# Configure logging to show BackgroundTasks output
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.StreamHandler(sys.stdout)
+    ]
+)
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
