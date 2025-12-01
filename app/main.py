@@ -38,3 +38,7 @@ app.add_middleware(Middleware)
 
 # Registrar router de covers
 app.include_router(cover_router)
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
