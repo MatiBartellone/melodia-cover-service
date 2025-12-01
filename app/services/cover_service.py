@@ -101,9 +101,25 @@ class CoverService:
         
         logger.info(f"Audio separated. Vocals: {vocals_path}, Instrumental: {instrumental_path}")
         
+        # Convert WAV to MP3 to reduce file size (WAV can be 30-40MB, MP3 will be 3-5MB)
+        from pydub import AudioSegment
+        import os
+        
+        logger.info(f"Converting WAV to MP3 to reduce file size...")
+        mp3_path = vocals_path.replace('.wav', '.mp3')
+        audio = AudioSegment.from_wav(vocals_path)
+        audio.export(mp3_path, format='mp3', bitrate='192k')
+        
+        # Remove WAV file to save space
+        os.remove(vocals_path)
+        
+        wav_size_mb = os.path.getsize(vocals_path) / (1024 * 1024) if os.path.exists(vocals_path) else 0
+        mp3_size_mb = os.path.getsize(mp3_path) / (1024 * 1024)
+        logger.info(f"✓ Converted to MP3: {mp3_path} ({mp3_size_mb:.2f} MB, was {wav_size_mb:.2f} MB)")
+        
         # Por ahora, para verificar la separación, devolvemos las voces (acapella)
         # En el futuro, aquí iría la transformación de voz y la mezcla
-        return vocals_path
+        return mp3_path
 
     def _upload_audio(self, audio_path: str):
         # Subir a R2
