@@ -105,6 +105,12 @@ class CoverService:
 
     async def _publish_to_catalog(self, song_metadata: dict, voice_model: str, audio_path: str) -> str:
         voice_info = get_voice_model(voice_model)
+        
+        # Log file size for debugging
+        import os
+        file_size_mb = os.path.getsize(audio_path) / (1024 * 1024)
+        logger.info(f"Audio file size: {file_size_mb:.2f} MB")
+        
         # Publicar en catalog
         logger.info(f"Publishing cover to catalog")
         return await catalog_client.create_song(
