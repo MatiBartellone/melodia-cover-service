@@ -9,8 +9,6 @@ pydantic-settings
 psycopg
 sqlalchemy
 psycopg2-binary
-redis
-celery
 
 # Security
 python-jose
