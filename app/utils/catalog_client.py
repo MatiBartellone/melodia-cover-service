@@ -169,9 +169,13 @@ class CatalogClient:
                 headers = {"Authorization": f"Bearer {token}"}
                 
                 logger.info(f"Creating song in catalog: {title}")
+                logger.info(f"📍 Target URL: {url}")
                 
                 # Preparar multipart/form-data
                 with open(audio_file_path, "rb") as audio_file:
+                    file_size = Path(audio_file_path).stat().st_size
+                    logger.info(f"📦 Preparing multipart upload - File size: {file_size / (1024*1024):.2f} MB")
+                    
                     files = {
                         "file": ("cover.mp3", audio_file, "audio/mpeg")
                     }
@@ -179,12 +183,14 @@ class CatalogClient:
                         "metadata": json.dumps(metadata)
                     }
                     
+                    logger.info(f"🚀 Starting HTTP POST request...")
                     response = await client.post(
                         url,
                         headers=headers,
                         files=files,
                         data=data
                     )
+                    logger.info(f"📥 Response received: {response.status_code}")
                     response.raise_for_status()
                 
                 result = response.json()

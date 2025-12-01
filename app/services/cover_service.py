@@ -41,19 +41,29 @@ class CoverService:
 
     async def _process_cover_task(self, request: CreateCoverRequest):
         try:
-            logger.info(f"Starting background processing for song {request.song_id} with voice {request.voice_model}")
+            logger.info(f"[STEP 1/6] Starting background processing for song {request.song_id} with voice {request.voice_model}")
             
+            logger.info(f"[STEP 2/6] Fetching song metadata...")
             song_metadata = await self._get_song_metadata(request.song_id)
+            logger.info(f"[STEP 2/6] ✓ Metadata fetched: {song_metadata.get('title')}")
             
+            logger.info(f"[STEP 3/6] Processing audio (separation)...")
             final_audio_path = await self._process_audio(song_metadata)
+            logger.info(f"[STEP 3/6] ✓ Audio processed: {final_audio_path}")
             
+            logger.info(f"[STEP 4/6] Uploading to R2...")
             self._upload_audio(final_audio_path)
+            logger.info(f"[STEP 4/6] ✓ Uploaded to R2")
             
+            logger.info(f"[STEP 5/6] Publishing to catalog...")
             generated_song_id = await self._publish_to_catalog(song_metadata, request.voice_model, final_audio_path)
+            logger.info(f"[STEP 5/6] ✓ Published to catalog: {generated_song_id}")
             
+            logger.info(f"[STEP 6/6] Saving cover record...")
             self._save_cover(request.song_id, request.voice_model, generated_song_id)
+            logger.info(f"[STEP 6/6] ✓ Cover saved")
             
-            logger.info(f"Background processing completed for song {request.song_id}")
+            logger.info(f"✅ Background processing completed for song {request.song_id}")
             
         except Exception as e:
             logger.error(f"Error in background processing for song {request.song_id}: {str(e)}")
@@ -109,7 +119,8 @@ class CoverService:
         # Log file size for debugging
         import os
         file_size_mb = os.path.getsize(audio_path) / (1024 * 1024)
-        logger.info(f"Audio file size: {file_size_mb:.2f} MB")
+        logger.info(f"📊 Audio file size: {file_size_mb:.2f} MB")
+        logger.info(f"📤 Uploading to catalog-service via {self.base_url}...")
         
         # Publicar en catalog
         logger.info(f"Publishing cover to catalog")
