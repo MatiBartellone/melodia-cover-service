@@ -120,7 +120,7 @@ class CoverService:
         import os
         file_size_mb = os.path.getsize(audio_path) / (1024 * 1024)
         logger.info(f"📊 Audio file size: {file_size_mb:.2f} MB")
-        logger.info(f"📤 Uploading to catalog-service via {self.base_url}...")
+        logger.info(f"📤 Uploading to catalog-service...")
         
         # Publicar en catalog
         logger.info(f"Publishing cover to catalog")
