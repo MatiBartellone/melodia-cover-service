@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks
+from fastapi import APIRouter
 from uuid import UUID
 from app.controllers.cover_controller import cover_controller
 from app.schemas.cover_schemas import (
@@ -17,8 +17,8 @@ router = APIRouter(prefix="/api/v1", tags=["covers"])
     summary="Crear un nuevo cover",
     description="Crea un cover de una canción con una voz de IA. Si la combinación ya existe, retorna el cover existente."
 )
-async def create_cover(request: CreateCoverRequest, background_tasks: BackgroundTasks):
-    return await cover_controller.create_cover(request, background_tasks)
+async def create_cover(request: CreateCoverRequest):
+    return await cover_controller.create_cover(request)
 
 @router.get(
     "/covers/{cover_id}",

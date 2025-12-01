@@ -1,7 +1,6 @@
 import logging
 from uuid import UUID, uuid4
 from typing import Optional
-from fastapi import BackgroundTasks
 
 from app.models.cover_model import Cover
 from app.repositories.cover_repository import cover_repository
@@ -24,13 +23,14 @@ class CoverService:
     def __init__(self):
         self.separator = AudioSeparator()
     
-    async def create_cover(self, request: CreateCoverRequest, background_tasks: BackgroundTasks) -> CreateCoverResponse:
+    async def create_cover(self, request: CreateCoverRequest) -> CreateCoverResponse:
         existing = self._check_existing_cover(request.song_id, request.voice_model)
         if existing:
             return self._build_existing_response(existing)
         
-        # Iniciar procesamiento en segundo plano
-        background_tasks.add_task(self._process_cover_task, request)
+        # Iniciar procesamiento en segundo plano via Celery
+        from app.tasks.cover_tasks import process_cover_task
+        process_cover_task.delay(request.model_dump())
         
         return CreateCoverResponse(
             cover_id="pending",
