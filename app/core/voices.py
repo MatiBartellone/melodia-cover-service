@@ -1,5 +1,6 @@
 from enum import Enum
 from typing import TypedDict
+from pathlib import Path
 
 class VoiceModelId(str, Enum):
     PEPPA_PIG = "peppa_pig"
@@ -50,8 +51,8 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
     "freddy_mercury": {
         "id": "freddy_mercury",
         "name": "Freddy Mercury",
-        "model_path": "/app/models/freddie_mercury/model.pth",
-        "index_path": "/app/models/freddie_mercury/model.index",
+        "model_path": str(MODELS_ROOT / "freddie_mercury" / "model.pth"),
+        "index_path": str(MODELS_ROOT / "freddie_mercury" / "model.index"),
         "language": "english",
         "description": "Voz del legendario cantante de Queen",
         "collection_id": "692896258888c47152e1ee27",
@@ -66,8 +67,8 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
     "homero_simpson": {
         "id": "homero_simpson",
         "name": "Homero Simpson",
-        "model_path": "/app/models/homero_simpson/model.pth",
-        "index_path": "/app/models/homero_simpson/model.index",
+        "model_path": str(MODELS_ROOT / "homero_simpson" / "model.pth"),
+        "index_path": str(MODELS_ROOT / "homero_simpson" / "model.index"),
         "language": "español_LA",
         "description": "Voz de Homero Simpson en español latino",
         "collection_id": "692896948888c47152e1ee28",
@@ -82,8 +83,8 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
     "michael_jackson": {
         "id": "michael_jackson",
         "name": "Michael Jackson",
-        "model_path": "/app/models/michael_jackson/model.pth",
-        "index_path": "/app/models/michael_jackson/model.index",
+        "model_path": str(MODELS_ROOT / "michael_jackson" / "model.pth"),
+        "index_path": str(MODELS_ROOT / "michael_jackson" / "model.index"),
         "language": "english",
         "description": "Voz del Rey del Pop",
         "collection_id": "TBD",  # Necesitarás crear la colección en el catálogo
@@ -98,8 +99,8 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
     "gustavo_cerati": {
         "id": "gustavo_cerati",
         "name": "Gustavo Cerati",
-        "model_path": "/app/models/gustavo_cerati/model.pth",
-        "index_path": "/app/models/gustavo_cerati/model.index",
+        "model_path": str(MODELS_ROOT / "gustavo_cerati" / "model.pth"),
+        "index_path": str(MODELS_ROOT / "gustavo_cerati" / "model.index"),
         "language": "español_LA",
         "description": "Voz del legendario músico argentino",
         "collection_id": "TBD",  # Necesitarás crear la colección en el catálogo
