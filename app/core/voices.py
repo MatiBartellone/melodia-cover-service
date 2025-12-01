@@ -38,10 +38,10 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
         "model_path": str(MODELS_ROOT / "freddie_mercury" / "model.pth"),  # Usando modelo de Freddie para pruebas
         "index_path": str(MODELS_ROOT / "freddie_mercury" / "model.index"),
         "language": "español_LA",
-        "description": "Voz de Peppa Pig en español latino (usando modelo de Freddie Mercury para pruebas)",
+        "description": "Alias de prueba (Usa modelo de Freddie Mercury)",
         "collection_id": "692896b68888c47152e1ee29",
         "conversion_params": {
-            "pitch_shift": 6,        # Voz muy aguda (infantil)
+            "pitch_shift": 0,        # Voz muy aguda (infantil)
             "index_rate": 0.85,      # Alta fidelidad al modelo
             "filter_radius": 4,      # Suavizado alto para voz infantil
             "rms_mix_rate": 0.35,    # Más dinámica para expresividad

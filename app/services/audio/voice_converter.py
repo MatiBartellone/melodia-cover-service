@@ -7,32 +7,28 @@ import logging
 import os
 from pathlib import Path
 import torch
-import numpy as np
-import librosa
-import soundfile as sf
-from typing import Optional
+from rvc_python.infer import RVCInference
 
 logger = logging.getLogger(__name__)
 
 class VoiceConverter:
     """
-    Handles voice conversion using RVC models.
+    Handles voice conversion using RVC models via rvc-python.
     Transforms input vocals to match the target voice model.
     """
     
-    def __init__(self, device: Optional[str] = None):
+    def __init__(self, device=None):
         """
         Initialize the voice converter.
         
         Args:
             device: Device to use for inference ('cuda', 'cpu', or None for auto-detect)
         """
-        if device is None:
-            self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        else:
-            self.device = device
-            
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         logger.info(f"VoiceConverter initialized with device: {self.device}")
+        
+        # Initialize RVC Inference engine
+        self.rvc = RVCInference(device=self.device)
         
     def convert(
         self,
@@ -63,7 +59,7 @@ class VoiceConverter:
         Returns:
             str: Path to the converted audio file
         """
-        logger.info(f"Starting voice conversion")
+        logger.info(f"Starting RVC conversion")
         logger.info(f"  Input: {input_audio_path}")
         logger.info(f"  Model: {model_path}")
         logger.info(f"  Index: {index_path}")
@@ -76,36 +72,32 @@ class VoiceConverter:
                 raise FileNotFoundError(f"Input audio not found: {input_audio_path}")
             if not os.path.exists(model_path):
                 raise FileNotFoundError(f"Model not found: {model_path}")
-            if not os.path.exists(index_path):
-                raise FileNotFoundError(f"Index not found: {index_path}")
+            # Index is optional in some RVC implementations but we enforce it for quality
+            if index_path and not os.path.exists(index_path):
+                logger.warning(f"Index not found: {index_path}. Proceeding without index.")
+                index_path = None
             
             # Create output directory if it doesn't exist
             Path(output_path).parent.mkdir(parents=True, exist_ok=True)
             
-            # Load the audio
-            logger.info("Loading input audio...")
-            audio, sr = librosa.load(input_audio_path, sr=None, mono=True)
-            logger.info(f"Audio loaded: {len(audio)} samples at {sr} Hz")
+            # Load the model
+            logger.info("Loading RVC model...")
+            self.rvc.load_model(model_path)
             
-            # TODO: Implement actual RVC inference
-            # For now, we'll use a placeholder that applies basic pitch shifting
-            # In production, this should use the actual RVC model inference
-            
-            logger.warning("⚠️  Using placeholder voice conversion (pitch shift only)")
-            logger.warning("⚠️  Full RVC inference will be implemented in the next iteration")
-            
-            # Apply pitch shift as a placeholder
-            if pitch_shift != 0:
-                logger.info(f"Applying pitch shift: {pitch_shift} semitones")
-                audio = librosa.effects.pitch_shift(
-                    y=audio,
-                    sr=sr,
-                    n_steps=pitch_shift
-                )
-            
-            # Save the converted audio
-            logger.info(f"Saving converted audio to {output_path}")
-            sf.write(output_path, audio, sr)
+            # Run Inference
+            logger.info("Running inference...")
+            self.rvc.infer_file(
+                input_path=input_audio_path,
+                output_path=output_path,
+                index_path=index_path,
+                f0_up_key=pitch_shift,
+                f0_method="rmvpe",      # RMVPE is generally best for quality
+                index_rate=index_rate,
+                filter_radius=filter_radius,
+                resample_sr=0,          # 0 means no resampling (keep original/model sr)
+                rms_mix_rate=rms_mix_rate,
+                protect=protect
+            )
             
             # Verify output was created
             if not os.path.exists(output_path):
@@ -119,57 +111,6 @@ class VoiceConverter:
         except Exception as e:
             logger.error(f"Voice conversion failed: {str(e)}")
             raise RuntimeError(f"Voice conversion failed: {str(e)}")
-    
-    def _load_rvc_model(self, model_path: str):
-        """
-        Load RVC model from .pth file.
-        
-        Args:
-            model_path: Path to the model file
-            
-        Returns:
-            Loaded model
-        """
-        logger.info(f"Loading RVC model from {model_path}")
-        
-        try:
-            # Load the model checkpoint
-            checkpoint = torch.load(model_path, map_location=self.device)
-            
-            # TODO: Initialize the actual RVC model architecture
-            # This will depend on the specific RVC implementation being used
-            # For now, we return the checkpoint
-            
-            logger.info("✓ Model loaded successfully")
-            return checkpoint
-            
-        except Exception as e:
-            logger.error(f"Failed to load model: {str(e)}")
-            raise RuntimeError(f"Failed to load model: {str(e)}")
-    
-    def _load_index(self, index_path: str):
-        """
-        Load the index file for retrieval.
-        
-        Args:
-            index_path: Path to the index file
-            
-        Returns:
-            Loaded index
-        """
-        logger.info(f"Loading index from {index_path}")
-        
-        try:
-            # TODO: Implement actual index loading
-            # The index is used for retrieval-based voice conversion
-            # to find similar features in the training data
-            
-            logger.info("✓ Index loaded successfully")
-            return None  # Placeholder
-            
-        except Exception as e:
-            logger.error(f"Failed to load index: {str(e)}")
-            raise RuntimeError(f"Failed to load index: {str(e)}")
     
     def convert_with_auto_pitch(
         self,

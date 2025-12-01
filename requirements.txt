@@ -35,3 +35,4 @@ torchcodec
 pytest
 pytest-cov
 httpx
+rvc-python
