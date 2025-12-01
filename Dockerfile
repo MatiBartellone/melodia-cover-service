@@ -25,8 +25,14 @@ RUN pip3 install --no-cache-dir -r requirements.txt
 # Crear directorios
 RUN mkdir -p /app/models /tmp/covers
 
+# Copiar scripts de inicialización primero
+COPY init_models.py .
+COPY entrypoint.sh .
+RUN chmod +x entrypoint.sh
+
+# Copiar el resto del código
 COPY . .
 
-# EXPOSE y CMD...
+# EXPOSE y CMD
 EXPOSE ${PORT:-8090}
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8090}"]
+ENTRYPOINT ["./entrypoint.sh"]

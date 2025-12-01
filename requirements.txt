@@ -18,6 +18,8 @@ newrelic
 
 # Storage
 boto3
+python-dotenv
+tqdm
 
 # Audio Processing
 demucs>=4.0.0

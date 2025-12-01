@@ -10,9 +10,21 @@ services:
       - HOST=0.0.0.0
       - ENVIRONMENT=development
       - LOG_LEVEL=INFO
+    
+    # Volumen para persistir modelos de voz
+    volumes:
+      - voice_models:/app/models
+      - temp_audio:/tmp/covers
 
     networks:
       - melodia-net
+
+# Volúmenes nombrados para persistencia
+volumes:
+  voice_models:
+    name: melodia-voice-models
+  temp_audio:
+    name: melodia-temp-audio
 
 networks:
   melodia-net:

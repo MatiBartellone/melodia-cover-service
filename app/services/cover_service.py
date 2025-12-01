@@ -17,12 +17,15 @@ from app.core.voices import get_voice_model
 
 from app.errors.exceptions import InvalidCoverDataException, CoverNotFoundException
 from app.services.audio.separator import AudioSeparator
+from app.services.audio.voice_converter import voice_converter
+from app.services.audio.mixer import audio_mixer
 
 logger = logging.getLogger(__name__)
 
 class CoverService:
     def __init__(self):
         self.separator = AudioSeparator()
+
     
     async def create_cover(self, request: CreateCoverRequest, background_tasks: BackgroundTasks) -> CreateCoverResponse:
         existing = self._check_existing_cover(request.song_id, request.voice_model)
@@ -47,8 +50,8 @@ class CoverService:
             song_metadata = await self._get_song_metadata(request.song_id)
             logger.info(f"[STEP 2/6] ✓ Metadata fetched: {song_metadata.get('title')}")
             
-            logger.info(f"[STEP 3/6] Processing audio (separation)...")
-            final_audio_path = await self._process_audio(song_metadata)
+            logger.info(f"[STEP 3/6] Processing audio (separation, voice conversion, mixing)...")
+            final_audio_path = await self._process_audio(song_metadata, request.voice_model)
             logger.info(f"[STEP 3/6] ✓ Audio processed: {final_audio_path}")
             
             logger.info(f"[STEP 4/6] Uploading to R2...")
@@ -91,34 +94,107 @@ class CoverService:
             logger.error(f"Error fetching song metadata: {str(e)}")
             raise InvalidCoverDataException(f"No se pudo obtener información de la canción: {str(e)}")
 
-    async def _process_audio(self, song_metadata: dict) -> str:
+    async def _process_audio(self, song_metadata: dict, voice_model: str) -> str:
+        """
+        Process audio: separate, convert voice, and mix.
+        
+        Steps:
+        1. Download original audio
+        2. Separate vocals and instrumental
+        3. Convert vocals using RVC model
+        4. Mix converted vocals with instrumental
+        5. Convert to MP3
+        
+        Returns:
+            Path to the final processed audio (MP3)
+        """
         original_audio_path = await catalog_client.get_song_audio(
             song_metadata.get('_id') or song_metadata.get('id')
         )
         
-        logger.info(f"Separating audio: {original_audio_path}")
+        # Step 1: Separate audio
+        logger.info(f"[3.1] Separating audio: {original_audio_path}")
         vocals_path, instrumental_path = self.separator.separate(original_audio_path)
+        logger.info(f"[3.1] ✓ Audio separated")
+        logger.info(f"      Vocals: {vocals_path}")
+        logger.info(f"      Instrumental: {instrumental_path}")
         
-        logger.info(f"Audio separated. Vocals: {vocals_path}, Instrumental: {instrumental_path}")
+        # Step 2: Convert vocals using RVC model
+        voice_info = get_voice_model(voice_model)
+        if not voice_info:
+            raise InvalidCoverDataException(f"Voice model not found: {voice_model}")
         
-        # Convert WAV to MP3 to reduce file size (WAV can be 30-40MB, MP3 will be 3-5MB)
-        from pydub import AudioSegment
+        model_path = voice_info['model_path']
+        index_path = voice_info['index_path']
+        conversion_params = voice_info['conversion_params']
+        
+        # Create path for converted vocals
         import os
+        vocals_converted_path = vocals_path.replace('.wav', '_converted.wav')
         
-        logger.info(f"Converting WAV to MP3 to reduce file size...")
-        mp3_path = vocals_path.replace('.wav', '.mp3')
-        audio = AudioSegment.from_wav(vocals_path)
+        logger.info(f"[3.2] Converting vocals with voice model: {voice_info['name']}")
+        logger.info(f"      Model: {model_path}")
+        logger.info(f"      Index: {index_path}")
+        logger.info(f"      Conversion params:")
+        logger.info(f"        - pitch_shift: {conversion_params['pitch_shift']}")
+        logger.info(f"        - index_rate: {conversion_params['index_rate']}")
+        logger.info(f"        - filter_radius: {conversion_params['filter_radius']}")
+        logger.info(f"        - rms_mix_rate: {conversion_params['rms_mix_rate']}")
+        logger.info(f"        - protect: {conversion_params['protect']}")
+        
+        try:
+            voice_converter.convert(
+                input_audio_path=vocals_path,
+                model_path=model_path,
+                index_path=index_path,
+                output_path=vocals_converted_path,
+                pitch_shift=conversion_params['pitch_shift'],
+                index_rate=conversion_params['index_rate'],
+                filter_radius=conversion_params['filter_radius'],
+                rms_mix_rate=conversion_params['rms_mix_rate'],
+                protect=conversion_params['protect']
+            )
+            logger.info(f"[3.2] ✓ Vocals converted: {vocals_converted_path}")
+        except Exception as e:
+            logger.error(f"[3.2] ✗ Voice conversion failed: {str(e)}")
+            raise RuntimeError(f"Voice conversion failed: {str(e)}")
+        
+        # Step 3: Mix converted vocals with instrumental
+        mixed_path = vocals_path.replace('.wav', '_mixed.wav')
+        
+        logger.info(f"[3.3] Mixing converted vocals with instrumental")
+        try:
+            audio_mixer.mix(
+                vocals_path=vocals_converted_path,
+                instrumental_path=instrumental_path,
+                output_path=mixed_path,
+                vocals_volume=0.0,  # No volume adjustment
+                instrumental_volume=-1.0,  # Slightly lower instrumental
+                output_format="wav"
+            )
+            logger.info(f"[3.3] ✓ Audio mixed: {mixed_path}")
+        except Exception as e:
+            logger.error(f"[3.3] ✗ Mixing failed: {str(e)}")
+            raise RuntimeError(f"Mixing failed: {str(e)}")
+        
+        # Step 4: Convert to MP3 to reduce file size
+        from pydub import AudioSegment
+        
+        logger.info(f"[3.4] Converting WAV to MP3 to reduce file size...")
+        mp3_path = mixed_path.replace('.wav', '.mp3')
+        audio = AudioSegment.from_wav(mixed_path)
         audio.export(mp3_path, format='mp3', bitrate='192k')
         
-        # Remove WAV file to save space
-        os.remove(vocals_path)
+        # Clean up intermediate files to save space
+        logger.info(f"[3.5] Cleaning up intermediate files...")
+        for temp_file in [vocals_path, vocals_converted_path, instrumental_path, mixed_path]:
+            if os.path.exists(temp_file):
+                os.remove(temp_file)
+                logger.info(f"      Removed: {temp_file}")
         
-        wav_size_mb = os.path.getsize(vocals_path) / (1024 * 1024) if os.path.exists(vocals_path) else 0
         mp3_size_mb = os.path.getsize(mp3_path) / (1024 * 1024)
-        logger.info(f"✓ Converted to MP3: {mp3_path} ({mp3_size_mb:.2f} MB, was {wav_size_mb:.2f} MB)")
+        logger.info(f"[3.6] ✓ Final audio ready: {mp3_path} ({mp3_size_mb:.2f} MB)")
         
-        # Por ahora, para verificar la separación, devolvemos las voces (acapella)
-        # En el futuro, aquí iría la transformación de voz y la mezcla
         return mp3_path
 
     def _upload_audio(self, audio_path: str):
