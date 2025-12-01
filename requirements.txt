@@ -6,6 +6,7 @@ pydantic
 pydantic-settings
 
 # Database
+psycopg
 sqlalchemy
 psycopg2-binary
 
