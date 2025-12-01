@@ -1,0 +1,147 @@
+{
+  "title": "UPDATED Freddie Mercury 1974-1977 (RVC V2) 300 Epochs",
+  "author": {
+    "name": "_atomik",
+    "discordUserId": "346499733323513858"
+  },
+  "md5": "fd04efe066e95545426c2af848f03e70",
+  "uploadedAt": "2023-07-21T18:45:53.935Z",
+  "weightsLink": "https://www.weights.gg/models/clm72lum205uycctc6g947ph3",
+  "id": "clm72lum205uycctc6g947ph3",
+  "type": "v2",
+  "tags": [
+    "Artist",
+    "RVC v2",
+    "English"
+  ],
+  "description": "Thank you <@304996058008911873> for the updated dataset!\nhttps://huggingface.co/AtomiKVR/Freddie-Mercury-1970s/resolve/main/Freddie1970sUpdated.zip",
+  "samples": [],
+  "files": [
+    {
+      "name": "model.index",
+      "size": 190639819,
+      "md5": "609c008a66b648ca404c54cbc60e6f95"
+    },
+    {
+      "name": "model.pth",
+      "size": 55228787,
+      "md5": "fd04efe066e95545426c2af848f03e70"
+    }
+  ],
+  "torchMetadata": {
+    "config": {
+      "spec_channels": 1025,
+      "segment_size": 32,
+      "inter_channels": 192,
+      "hidden_channels": 192,
+      "filter_channels": 768,
+      "n_heads": 2,
+      "n_layers": 6,
+      "kernel_size": 3,
+      "p_dropout": 0,
+      "resblock": "1",
+      "resblock_kernel_sizes": [
+        3,
+        7,
+        11
+      ],
+      "resblock_dilation_sizes": [
+        [
+          1,
+          3,
+          5
+        ],
+        [
+          1,
+          3,
+          5
+        ],
+        [
+          1,
+          3,
+          5
+        ]
+      ],
+      "upsample_rates": [
+        10,
+        10,
+        2,
+        2
+      ],
+      "upsample_initial_channel": 512,
+      "upsample_kernel_sizes": [
+        16,
+        16,
+        4,
+        4
+      ],
+      "emb_channels": null,
+      "spk_embed_dim": 109,
+      "gin_channels": 256,
+      "sr": 40000
+    },
+    "f0": 1,
+    "version": "v2",
+    "extra_info": {
+      "config": [
+        1025,
+        32,
+        192,
+        192,
+        768,
+        2,
+        6,
+        3,
+        0,
+        "1",
+        [
+          3,
+          7,
+          11
+        ],
+        [
+          [
+            1,
+            3,
+            5
+          ],
+          [
+            1,
+            3,
+            5
+          ],
+          [
+            1,
+            3,
+            5
+          ]
+        ],
+        [
+          10,
+          10,
+          2,
+          2
+        ],
+        512,
+        [
+          16,
+          16,
+          4,
+          4
+        ],
+        109,
+        256,
+        40000
+      ],
+      "info": "300epoch",
+      "sr": "40k",
+      "f0": 1,
+      "version": "v2"
+    }
+  },
+  "url": "https://huggingface.co/AtomiKVR/Freddie-Mercury-1970s/resolve/main/Freddie1970sUpdated.zip",
+  "originalFileList": [
+    "Freddie1970sUpdated.pth",
+    "added_IVF1547_Flat_nprobe_1_Freddie1970sUpdated_v2.index"
+  ]
+}

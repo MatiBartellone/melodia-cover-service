@@ -26,12 +26,16 @@ class VoiceModelInfo(TypedDict):
     collection_id: str
     conversion_params: ConversionParams
 
+# Base path for voice models
+# Models are stored in app/voices_rvc/
+MODELS_ROOT = Path(__file__).parent.parent / "voices_rvc"
+
 VOICE_MODELS: dict[str, VoiceModelInfo] = {
     "peppa_pig": {
         "id": "peppa_pig",
         "name": "Peppa Pig",
-        "model_path": "/app/models/freddie_mercury/model.pth",  # Usando modelo de Freddie para pruebas
-        "index_path": "/app/models/freddie_mercury/model.index",
+        "model_path": str(MODELS_ROOT / "freddie_mercury" / "model.pth"),  # Usando modelo de Freddie para pruebas
+        "index_path": str(MODELS_ROOT / "freddie_mercury" / "model.index"),
         "language": "español_LA",
         "description": "Voz de Peppa Pig en español latino (usando modelo de Freddie Mercury para pruebas)",
         "collection_id": "692896b68888c47152e1ee29",

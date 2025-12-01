@@ -1,0 +1,150 @@
+{
+  "title": "Michael Jackson (RVC) 250 Epochs [Every Era] (no child Michael)",
+  "author": {
+    "name": "loveintheskyxo",
+    "discordUserId": "953357165542920263"
+  },
+  "md5": "e29bed9e17898a28020385fc2d60cd63",
+  "uploadedAt": "2023-06-10T01:35:56.480Z",
+  "weightsLink": "https://www.weights.gg/models/clm72v7yx0ve7cctcagw6p9it",
+  "id": "clm72v7yx0ve7cctcagw6p9it",
+  "type": "v1",
+  "tags": [
+    "RVC",
+    "Artist",
+    "English"
+  ],
+  "description": "https://mega.nz/file/jUUT0DZJ#J7y0qwfUR4v_ExApvdmWzAXJX6ps9BtfmJkGz41Cvds \nThis model goes across almost every era that has stems available besides from kid Michael. \n(Uses Off The Wall, Thriller, Bad, Dangerous, History, and Invincible.) \n2-hour and 16-minute dataset. \nDataset by me \nTrained by <@426792935099465748>",
+  "samples": [],
+  "files": [
+    {
+      "name": "model.index",
+      "size": 388855675,
+      "md5": "1f33ace4bbc447c1a28be5bf21cb0d79"
+    },
+    {
+      "name": "model.pth",
+      "size": 55026095,
+      "md5": "e29bed9e17898a28020385fc2d60cd63"
+    }
+  ],
+  "torchMetadata": {
+    "config": {
+      "spec_channels": 1025,
+      "segment_size": 32,
+      "inter_channels": 192,
+      "hidden_channels": 192,
+      "filter_channels": 768,
+      "n_heads": 2,
+      "n_layers": 6,
+      "kernel_size": 3,
+      "p_dropout": 0,
+      "resblock": "1",
+      "resblock_kernel_sizes": [
+        3,
+        7,
+        11
+      ],
+      "resblock_dilation_sizes": [
+        [
+          1,
+          3,
+          5
+        ],
+        [
+          1,
+          3,
+          5
+        ],
+        [
+          1,
+          3,
+          5
+        ]
+      ],
+      "upsample_rates": [
+        10,
+        10,
+        2,
+        2
+      ],
+      "upsample_initial_channel": 512,
+      "upsample_kernel_sizes": [
+        16,
+        16,
+        4,
+        4
+      ],
+      "emb_channels": null,
+      "spk_embed_dim": 109,
+      "gin_channels": 256,
+      "sr": 40000
+    },
+    "f0": 1,
+    "version": "v1",
+    "extra_info": {
+      "config": [
+        1025,
+        32,
+        192,
+        192,
+        768,
+        2,
+        6,
+        3,
+        0,
+        "1",
+        [
+          3,
+          7,
+          11
+        ],
+        [
+          [
+            1,
+            3,
+            5
+          ],
+          [
+            1,
+            3,
+            5
+          ],
+          [
+            1,
+            3,
+            5
+          ]
+        ],
+        [
+          10,
+          10,
+          2,
+          2
+        ],
+        512,
+        [
+          16,
+          16,
+          4,
+          4
+        ],
+        109,
+        256,
+        40000
+      ],
+      "info": "250epoch",
+      "sr": "40k",
+      "f0": 1,
+      "version": "v1"
+    }
+  },
+  "url": "https://mega.nz/file/jUUT0DZJ#J7y0qwfUR4v_ExApvdmWzAXJX6ps9BtfmJkGz41Cvds",
+  "urls": [
+    "https://mega.nz/file/jUUT0DZJ#J7y0qwfUR4v_ExApvdmWzAXJX6ps9BtfmJkGz41Cvds"
+  ],
+  "originalFileList": [
+    "MJ 250 epoch/added_IVF9419_Flat_nprobe_1_v1.index",
+    "MJ 250 epoch/mj_e250.pth"
+  ]
+}
