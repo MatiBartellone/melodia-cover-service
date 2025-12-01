@@ -6,7 +6,6 @@ pydantic
 pydantic-settings
 
 # Database
-psycopg
 sqlalchemy
 psycopg2-binary
 
@@ -15,9 +14,6 @@ python-jose
 
 # Monitoring
 newrelic
-
-# HTTP Client
-httpx
 
 # Storage
 boto3

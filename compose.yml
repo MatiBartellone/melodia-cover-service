@@ -5,11 +5,10 @@ services:
     container_name: cover
     env_file: .env
     ports:
-      - "${PORT}:${PORT}"
+      - "${PORT:-8090}:${PORT:-8090}"
     environment:
       - HOST=0.0.0.0
       - ENVIRONMENT=development
-      - LOG_LEVEL=INFO
       - LOG_LEVEL=INFO
 
     networks:

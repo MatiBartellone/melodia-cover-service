@@ -1,38 +1,32 @@
-FROM python:3.12-slim AS base
+# USAR IMAGEN BASE DE NVIDIA (Incluye Python y CUDA)
+FROM nvidia/cuda:12.2.0-runtime-ubuntu22.04 AS base
 
-ENV PYTHONUNBUFFERED=1 \
-  POETRY_VIRTUALENVS_CREATE=false
+# Evitar prompts interactivos durante la instalación
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-# Instalar dependencias del sistema: PostgreSQL, ffmpeg (para procesamiento de audio)
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends \
-     build-essential \
-     libpq-dev \
-     gcc \
-     ffmpeg \
-     libsndfile1 \
-  && rm -rf /var/lib/apt/lists/*
+# Instalar Python y dependencias del sistema (ffmpeg, etc.)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.11 \
+    python3-pip \
+    build-essential \
+    libpq-dev \
+    ffmpeg \
+    libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
 
 # Copiar requirements e instalar
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Nota: Asegúrate de que tus librerías (torch, etc.) sean versiones compatibles con CUDA
+RUN pip3 install --no-cache-dir -r requirements.txt
 
-# Crear directorios necesarios
+# Crear directorios
 RUN mkdir -p /app/models /tmp/covers
 
-# Copiar código de la aplicación
 COPY . .
 
-# Modelos de voz (descomentar cuando estén disponibles)
-# COPY models/peppa_pig.pth /app/models/
-# COPY models/freddy_mercury.pth /app/models/
-# COPY models/homero_simpson.pth /app/models/
-# COPY models/hubert_base.pt /app/models/
-
+# EXPOSE y CMD...
 EXPOSE ${PORT:-8090}
-
-# Stage dev
-FROM base AS dev
-CMD ["sh", "-c", "newrelic-admin run-program uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8090}"]
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8090}"]
