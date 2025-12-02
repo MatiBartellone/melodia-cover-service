@@ -146,14 +146,15 @@ class VoiceConverter:
             # Set inference parameters
             logger.info("Setting inference parameters...")
             self.rvc.set_params(
-                f0_up_key=pitch_shift,
-                f0_method="rmvpe",
+                f0up_key=pitch_shift,
+                f0method="rmvpe",
                 index_rate=index_rate,
                 filter_radius=filter_radius,
                 resample_sr=0,
                 rms_mix_rate=rms_mix_rate,
                 protect=protect
             )
+
             
             # Run Inference
             logger.info("Running inference...")

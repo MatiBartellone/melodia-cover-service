@@ -16,6 +16,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev \
     ffmpeg \
     libsndfile1 \
+    pkg-config \
+    libavcodec-dev \
+    libavformat-dev \
+    libavutil-dev \
+    libswscale-dev \
+    libswresample-dev \
+    libavdevice-dev \
+    libavfilter-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Copiar requirements e instalar
@@ -26,7 +34,8 @@ RUN pip3 install --no-cache-dir pip==24.0 setuptools wheel
 # Instalar dependencias de compilación críticas primero
 RUN pip3 install --no-cache-dir numpy==1.24.3
 RUN pip3 install --no-cache-dir pyworld
-RUN pip3 install --no-cache-dir av==10.0.0
+RUN pip3 install --no-cache-dir "Cython<3"
+RUN pip3 install --no-cache-dir --no-build-isolation av==10.0.0
 
 # Instalar PyTorch con soporte CUDA explícito (Evita problemas de versión y CPU-only)
 RUN pip3 install --no-cache-dir torch==2.3.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cu121
