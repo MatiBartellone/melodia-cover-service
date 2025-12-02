@@ -87,7 +87,7 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
         "index_path": str(MODELS_ROOT / "michael_jackson" / "model.index"),
         "language": "english",
         "description": "Voz del Rey del Pop",
-        "collection_id": "TBD",  # Necesitarás crear la colección en el catálogo
+        "collection_id": "692f4859cca6222a07392d76",
         "conversion_params": {
             "pitch_shift": 2,        # Voz más aguda característica
             "index_rate": 0.85,      # Alta fidelidad
@@ -103,7 +103,7 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
         "index_path": str(MODELS_ROOT / "gustavo_cerati" / "model.index"),
         "language": "español_LA",
         "description": "Voz del legendario músico argentino",
-        "collection_id": "TBD",  # Necesitarás crear la colección en el catálogo
+        "collection_id": "692f4830cca6222a07392d75",
         "conversion_params": {
             "pitch_shift": 0,        # Mantener tono original
             "index_rate": 0.75,      # Balance (voz versátil)
