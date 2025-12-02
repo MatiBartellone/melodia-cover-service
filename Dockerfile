@@ -10,49 +10,28 @@ WORKDIR /app
 # Instalar Python y dependencias del sistema (ffmpeg, etc.)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3.11 \
-    python3.11-dev \
+    python3-dev \
     python3-pip \
     build-essential \
     libpq-dev \
     ffmpeg \
     libsndfile1 \
-    libatlas-base-dev \
-    gfortran \
-    gcc \
-    g++ \
-    cython3 \
     && rm -rf /var/lib/apt/lists/*
 
-# Actualizar pip, setuptools y wheel
-RUN pip3 install --no-cache-dir --upgrade pip setuptools wheel
-
-# Copiar requirements e instalar las dependencias principales primero
+# Copiar requirements e instalar
 COPY requirements.txt .
+# Actualizar herramientas de compilación críticas (Pip < 24.1 requerido para omegaconf 2.0.6)
+RUN pip3 install --no-cache-dir pip==24.0 setuptools wheel
 
-# Instalar dependencias base que no causan problemas
-RUN pip3 install --no-cache-dir \
-    "numpy<2.0.0" \
-    "Cython<3.0.0" \
-    fastapi sqlmodel uvicorn pydantic pydantic-settings \
-    psycopg sqlalchemy psycopg2-binary python-jose newrelic \
-    boto3 python-dotenv tqdm pytest pytest-cov httpx
+# Instalar dependencias de compilación críticas primero
+RUN pip3 install --no-cache-dir numpy==1.24.3
+RUN pip3 install --no-cache-dir pyworld
 
-# Instalar dependencias de audio
-RUN pip3 install --no-cache-dir \
-    "demucs>=4.0.0" \
-    "librosa>=0.10.0" \
-    "soundfile>=0.12.0" \
-    "pydub>=0.25.0" \
-    "torch>=2.0.0" \
-    "torchaudio>=2.0.0" \
-    torchcodec \
-    av \
-    faiss-cpu \
-    praat-parselmouth
+# Instalar PyTorch con soporte CUDA explícito (Evita problemas de versión y CPU-only)
+RUN pip3 install --no-cache-dir torch==2.3.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cu121
 
-# Intentar instalar rvc-python, ignorando errores de dependencias opcionales
-RUN pip3 install --no-cache-dir rvc-python || \
-    pip3 install --no-cache-dir --no-deps rvc-python
+# Nota: Asegúrate de que tus librerías (torch, etc.) sean versiones compatibles con CUDA
+RUN pip3 install --no-cache-dir -r requirements.txt
 
 # Crear directorios
 RUN mkdir -p /app/models /tmp/covers

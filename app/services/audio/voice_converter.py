@@ -34,7 +34,7 @@ class VoiceConverter:
         self,
         input_audio_path: str,
         model_path: str,
-        index_path: str,
+        index_path: str | None,
         output_path: str,
         pitch_shift: int = 0,
         index_rate: float = 0.75,
@@ -80,24 +80,25 @@ class VoiceConverter:
             # Create output directory if it doesn't exist
             Path(output_path).parent.mkdir(parents=True, exist_ok=True)
             
-            # Load the model
+            # Load the model with index
             logger.info("Loading RVC model...")
-            self.rvc.load_model(model_path)
+            self.rvc.load_model(model_path, index_path=index_path)
             
-            # Run Inference
-            logger.info("Running inference...")
-            self.rvc.infer_file(
-                input_path=input_audio_path,
-                output_path=output_path,
-                index_path=index_path,
+            # Set inference parameters
+            logger.info("Setting inference parameters...")
+            self.rvc.set_params(
                 f0_up_key=pitch_shift,
-                f0_method="rmvpe",      # RMVPE is generally best for quality
+                f0_method="rmvpe",
                 index_rate=index_rate,
                 filter_radius=filter_radius,
-                resample_sr=0,          # 0 means no resampling (keep original/model sr)
+                resample_sr=0,
                 rms_mix_rate=rms_mix_rate,
                 protect=protect
             )
+            
+            # Run Inference
+            logger.info("Running inference...")
+            self.rvc.infer_file(input_audio_path, output_path)
             
             # Verify output was created
             if not os.path.exists(output_path):

@@ -21,5 +21,5 @@ echo "🚀 Starting FastAPI server..."
 echo "=================================================="
 echo ""
 
-# Iniciar el servidor
-exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8090}
+# Iniciar el servidor con soporte para Proxy 
+exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8090} --proxy-headers --forwarded-allow-ips '*'
