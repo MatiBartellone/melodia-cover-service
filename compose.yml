@@ -28,5 +28,5 @@ volumes:
 
 networks:
   melodia-net:
-    external: true
+    driver: bridge    
     name: melodia-net
