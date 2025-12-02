@@ -80,9 +80,41 @@ class VoiceConverter:
             # Create output directory if it doesn't exist
             Path(output_path).parent.mkdir(parents=True, exist_ok=True)
             
-            # Load the model with index
-            logger.info("Loading RVC model...")
-            self.rvc.load_model(model_path, index_path=index_path)
+            # DEBUG: Inspect signature and attributes (AGAIN)
+            import inspect
+            logger.info(f"DEBUG: load_model signature: {inspect.signature(self.rvc.load_model)}")
+            logger.info(f"DEBUG: RVC attributes: {dir(self.rvc)}")
+
+            # Load the model (Directory Strategy)
+            model_dir = os.path.dirname(model_path)
+            model_filename = os.path.basename(model_path)
+            
+            logger.info(f"Configuring RVC model directory: {model_dir}")
+            
+            # Set models directory
+            if hasattr(self.rvc, 'set_models_dir'):
+                self.rvc.set_models_dir(model_dir)
+            else:
+                logger.info(f"Setting models_dir attribute directly to: {model_dir}")
+                self.rvc.models_dir = model_dir
+
+            logger.info(f"Loading model by name: {model_filename}")
+            try:
+                # Try loading by filename (expected by most versions)
+                self.rvc.load_model(model_filename)
+            except TypeError:
+                # Fallback: Try passing index_path if signature allows (older versions)
+                self.rvc.load_model(model_filename, index_path=index_path)
+
+            # Manual Index Setting
+            if index_path:
+                logger.info(f"Setting index file: {index_path}")
+                if hasattr(self.rvc, 'index_file'):
+                     self.rvc.index_file = index_path
+                elif hasattr(self.rvc, 'index_path'):
+                     self.rvc.index_path = index_path
+                else:
+                    logger.warning("Could not set index file. No known attribute found.")
             
             # Set inference parameters
             logger.info("Setting inference parameters...")
