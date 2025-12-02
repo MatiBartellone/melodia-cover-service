@@ -34,4 +34,5 @@ pytest
 pytest-cov
 httpx
 rvc-python
+av==10.0.0
 pyworld
