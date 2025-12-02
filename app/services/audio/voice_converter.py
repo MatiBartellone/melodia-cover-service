@@ -85,25 +85,35 @@ class VoiceConverter:
             logger.info(f"DEBUG: load_model signature: {inspect.signature(self.rvc.load_model)}")
             logger.info(f"DEBUG: RVC attributes: {dir(self.rvc)}")
 
-            # Load the model (Directory Strategy)
-            model_dir = os.path.dirname(model_path)
+            # Load the model (Copy to Default Dir Strategy)
             model_filename = os.path.basename(model_path)
             
-            logger.info(f"Configuring RVC model directory: {model_dir}")
+            # 1. Identify where RVC expects models
+            default_models_dir = getattr(self.rvc, 'models_dir', None)
+            if not default_models_dir:
+                # Fallback if attribute is missing (unlikely given dir() output)
+                default_models_dir = os.getcwd()
             
-            # Set models directory
-            if hasattr(self.rvc, 'set_models_dir'):
-                self.rvc.set_models_dir(model_dir)
-            else:
-                logger.info(f"Setting models_dir attribute directly to: {model_dir}")
-                self.rvc.models_dir = model_dir
-
+            logger.info(f"RVC default models_dir is: {default_models_dir}")
+            
+            # 2. Copy model to that directory
+            target_path = os.path.join(default_models_dir, model_filename)
+            if os.path.abspath(model_path) != os.path.abspath(target_path):
+                if not os.path.exists(target_path):
+                    # Ensure directory exists
+                    os.makedirs(default_models_dir, exist_ok=True)
+                    
+                    logger.info(f"Copying model to default dir: {target_path}")
+                    import shutil
+                    shutil.copy(model_path, target_path)
+                else:
+                    logger.info(f"Model already exists in default dir: {target_path}")
+            
+            # 3. Load model by name
             logger.info(f"Loading model by name: {model_filename}")
             try:
-                # Try loading by filename (expected by most versions)
                 self.rvc.load_model(model_filename)
             except TypeError:
-                # Fallback: Try passing index_path if signature allows (older versions)
                 self.rvc.load_model(model_filename, index_path=index_path)
 
             # Manual Index Setting
@@ -113,8 +123,6 @@ class VoiceConverter:
                      self.rvc.index_file = index_path
                 elif hasattr(self.rvc, 'index_path'):
                      self.rvc.index_path = index_path
-                else:
-                    logger.warning("Could not set index file. No known attribute found.")
             
             # Set inference parameters
             logger.info("Setting inference parameters...")
