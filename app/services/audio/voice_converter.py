@@ -85,31 +85,30 @@ class VoiceConverter:
             logger.info(f"DEBUG: load_model signature: {inspect.signature(self.rvc.load_model)}")
             logger.info(f"DEBUG: RVC attributes: {dir(self.rvc)}")
 
-            # Load the model (Copy to Default Dir Strategy)
+            # Load the model (Absolute Custom Dir Strategy)
             model_filename = os.path.basename(model_path)
             
-            # 1. Identify where RVC expects models
-            default_models_dir = getattr(self.rvc, 'models_dir', None)
-            if not default_models_dir:
-                # Fallback if attribute is missing (unlikely given dir() output)
-                default_models_dir = os.getcwd()
+            # 1. Define a custom ABSOLUTE path that we control
+            custom_models_dir = os.path.abspath("/app/custom_rvc_models")
             
-            logger.info(f"RVC default models_dir is: {default_models_dir}")
+            logger.info(f"Creating custom models dir: {custom_models_dir}")
+            os.makedirs(custom_models_dir, exist_ok=True)
             
             # 2. Copy model to that directory
-            target_path = os.path.join(default_models_dir, model_filename)
+            target_path = os.path.join(custom_models_dir, model_filename)
             if os.path.abspath(model_path) != os.path.abspath(target_path):
-                if not os.path.exists(target_path):
-                    # Ensure directory exists
-                    os.makedirs(default_models_dir, exist_ok=True)
-                    
-                    logger.info(f"Copying model to default dir: {target_path}")
-                    import shutil
-                    shutil.copy(model_path, target_path)
-                else:
-                    logger.info(f"Model already exists in default dir: {target_path}")
+                logger.info(f"Copying model to custom dir: {target_path}")
+                import shutil
+                shutil.copy(model_path, target_path)
             
-            # 3. Load model by name
+            # 3. FORCE the library to use our directory
+            logger.info(f"Overriding RVC models_dir to: {custom_models_dir}")
+            if hasattr(self.rvc, 'set_models_dir'):
+                self.rvc.set_models_dir(custom_models_dir)
+            else:
+                self.rvc.models_dir = custom_models_dir
+                
+            # 4. Load model by name
             logger.info(f"Loading model by name: {model_filename}")
             try:
                 self.rvc.load_model(model_filename)
