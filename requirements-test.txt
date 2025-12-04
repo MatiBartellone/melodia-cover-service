@@ -1,0 +1,30 @@
+# Dependencias mínimas para ejecutar tests
+# No incluye librerías pesadas de ML/audio que no se usan en tests mockeados
+
+# Core Framework
+fastapi
+sqlmodel
+uvicorn
+pydantic
+pydantic-settings
+
+# Database
+psycopg
+sqlalchemy
+psycopg2-binary
+
+# Security
+python-jose
+
+# Monitoring
+newrelic
+
+# Storage
+boto3
+python-dotenv
+
+# Testing
+pytest
+pytest-cov
+pytest-asyncio
+httpx
