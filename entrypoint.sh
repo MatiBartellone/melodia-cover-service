@@ -21,5 +21,5 @@ echo "🚀 Starting FastAPI server..."
 echo "=================================================="
 echo ""
 
-# Iniciar el servidor con soporte para Proxy 
-exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8090} --proxy-headers --forwarded-allow-ips '*'
+# Iniciar el servidor con soporte para Proxy y monitoreo con New Relic
+exec newrelic-admin run-program uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8090} --proxy-headers --forwarded-allow-ips '*'

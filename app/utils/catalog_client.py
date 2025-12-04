@@ -16,7 +16,6 @@ class CatalogClient:
     
     def __init__(self):
         self.base_url = settings.ROUTER_URL
-        self.artist_id = settings.CATALOG_ARTIST_ID
         self.temp_path = Path(settings.TEMP_AUDIO_PATH)
         self.temp_path.mkdir(parents=True, exist_ok=True)
     

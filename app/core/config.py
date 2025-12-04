@@ -26,9 +26,6 @@ class Settings(BaseSettings):
     AUTH_SERVICE_USERNAME: str
     AUTH_SERVICE_PASSWORD: str
     
-    # Catalog Service (via Traefik)
-    CATALOG_ARTIST_ID: str
-    
     # Cloudflare R2
     R2_ACCOUNT_ID: str
     R2_ACCESS_KEY_ID: str
