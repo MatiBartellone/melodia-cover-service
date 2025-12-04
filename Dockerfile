@@ -55,5 +55,5 @@ RUN chmod +x entrypoint.sh
 COPY . .
 
 # EXPOSE y CMD
-EXPOSE ${PORT:-8090}
+EXPOSE 8080
 ENTRYPOINT ["./entrypoint.sh"]
