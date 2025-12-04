@@ -10,14 +10,15 @@ os.environ["R2_ENDPOINT"] = "https://test.r2.cloudflarestorage.com"
 os.environ["R2_PUBLIC_URL"] = "https://test.r2.dev"
 
 import pytest
-from fastapi.testclient import TestClient
-from app.main import app
 
 @pytest.fixture
 def client():
     """
     Fixture que proporciona un cliente de prueba para la aplicación.
+    Importa la app solo cuando se necesita para evitar cargar hydra/fairseq.
     """
+    from fastapi.testclient import TestClient
+    from app.main import app
     return TestClient(app)
 
 @pytest.fixture
