@@ -33,6 +33,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get clean
       - name: Install system dependencies
         run: |
           sudo apt-get update
@@ -40,11 +44,11 @@ jobs:
             libswscale-dev libswresample-dev libavdevice-dev libavfilter-dev pkg-config
       - name: Install Python dependencies
         run: |
-          python -m pip install --upgrade pip==24.0 setuptools wheel
-          pip install numpy==1.24.3
-          pip install pyworld
-          pip install "Cython<3"
-          pip install -r requirements.txt
+          python -m pip install --upgrade --no-cache-dir pip==24.0 setuptools wheel
+          pip install --no-cache-dir numpy==1.24.3
+          pip install --no-cache-dir pyworld
+          pip install --no-cache-dir "Cython<3"
+          pip install --no-cache-dir -r requirements.txt
       - name: Run tests
         run: |
           pytest --maxfail=1 --disable-warnings -q
