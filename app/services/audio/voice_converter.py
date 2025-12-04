@@ -6,8 +6,6 @@ This service handles the transformation of vocals using trained voice models.
 import logging
 import os
 from pathlib import Path
-import torch
-from rvc_python.infer import RVCInference
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +22,10 @@ class VoiceConverter:
         Args:
             device: Device to use for inference ('cuda', 'cpu', or None for auto-detect)
         """
+        # Lazy imports to avoid loading torch in test environments
+        import torch
+        from rvc_python.infer import RVCInference
+        
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         logger.info(f"VoiceConverter initialized with device: {self.device}")
         
