@@ -65,7 +65,7 @@ jobs:
       - name: Deploy to Cloud Run
         run: |
           echo "Deploying image: $IMAGE_URI_SHA"
-          gcloud run deploy "${IMAGE_NAME}" \
+          gcloud beta run deploy "${IMAGE_NAME}" \
             --image "${IMAGE_URI_SHA}" \
             --region "${REGION}" \
             --platform managed \
@@ -74,6 +74,12 @@ jobs:
             --cpu 2 \
             --concurrency 1 \
             --max-instances 5 \
+            --no-cpu-throttling \
+            --cpu-boost \
             --allow-unauthenticated \
+            --port 8080 \
+            --startup-probe-timeout 1200 \
+            --startup-probe-period 10 \
+            --startup-probe-failure-threshold 120 \
             --set-env-vars "COVER_DATABASE_HOST=${{ secrets.COVER_DATABASE_HOST }},COVER_DATABASE_NAME=${{ secrets.COVER_DATABASE_NAME }},COVER_DATABASE_USER=${{ secrets.COVER_DATABASE_USER }},COVER_DATABASE_PASSWORD=${{ secrets.COVER_DATABASE_PASSWORD }},COVER_DATABASE_PORT=${{ secrets.COVER_DATABASE_PORT }},R2_ACCOUNT_ID=${{ secrets.R2_ACCOUNT_ID }},R2_ACCESS_KEY_ID=${{ secrets.R2_ACCESS_KEY_ID }},R2_SECRET_ACCESS_KEY=${{ secrets.R2_SECRET_ACCESS_KEY }},R2_BUCKET=${{ secrets.R2_BUCKET }},R2_ENDPOINT=${{ secrets.R2_ENDPOINT }},R2_PUBLIC_URL=${{ secrets.R2_PUBLIC_URL }},AUTH_SERVICE_USERNAME=${{ secrets.AUTH_SERVICE_USERNAME }},AUTH_SERVICE_PASSWORD=${{ secrets.AUTH_SERVICE_PASSWORD }},ROUTER_URL=${{ secrets.ROUTER_URL }},SERVICE_NAME=melodia-cover-service,TEMP_AUDIO_PATH=/tmp/covers,ENVIRONMENT=production,LOG_LEVEL=INFO,NEW_RELIC_LICENSE_KEY=${{ secrets.NEW_RELIC_LICENSE_KEY }},NEW_RELIC_APP_NAME=Melodia Cover Service,NEW_RELIC_LOG=stdout,NEW_RELIC_LOG_LEVEL=info" \
             --project "${PROJECT_ID}"
