@@ -6,15 +6,15 @@ echo "🎵 Melodia Cover Service - Starting..."
 echo "=================================================="
 
 # Ejecutar script de inicialización de modelos
-# TEMPORALMENTE DESHABILITADO para permitir deploy rápido en Cloud Run
-# Los modelos se descargarán bajo demanda en el primer uso
-# echo ""
-# echo "📦 Initializing voice models..."
-# python3 init_models.py
-# if [ $? -ne 0 ]; then
-#     echo "⚠️  Warning: Model initialization had issues"
-#     echo "   The service will start anyway, but some features may not work"
-# fi
+echo ""
+echo "📦 Initializing voice models..."
+python3 init_models.py
+
+# Verificar si la inicialización fue exitosa
+if [ $? -ne 0 ]; then
+    echo "⚠️  Warning: Model initialization had issues"
+    echo "   The service will start anyway, but some features may not work"
+fi
 
 echo ""
 echo "🚀 Starting FastAPI server..."
