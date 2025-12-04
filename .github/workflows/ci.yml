@@ -32,7 +32,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.11'
       - name: Install system dependencies
         run: |
           sudo apt-get update
@@ -40,8 +40,10 @@ jobs:
             libswscale-dev libswresample-dev libavdevice-dev libavfilter-dev pkg-config
       - name: Install Python dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install setuptools>=69.0.0 wheel
+          python -m pip install --upgrade pip==24.0 setuptools wheel
+          pip install numpy==1.24.3
+          pip install pyworld
+          pip install "Cython<3"
           pip install -r requirements.txt
       - name: Run tests
         run: |
