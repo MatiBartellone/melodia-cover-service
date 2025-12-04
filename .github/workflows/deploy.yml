@@ -32,6 +32,9 @@ jobs:
       - name: Configure Docker for Artifact Registry
         run: gcloud auth configure-docker ${REGION}-docker.pkg.dev -q
 
+      - name: Install gcloud beta components
+        run: gcloud components install beta --quiet
+      
       - name: Build, tag and push image
         env:
           PROJECT_ID: ${{ secrets.GCP_PROJECT }}
