@@ -100,3 +100,4 @@ NEW_RELIC_APP_NAME=Melodia Cover Service,\
 NEW_RELIC_LOG=stdout,\
 NEW_RELIC_LOG_LEVEL=info" \
             --project "${PROJECT_ID}"
+
