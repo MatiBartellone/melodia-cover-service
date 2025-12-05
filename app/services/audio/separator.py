@@ -36,9 +36,9 @@ class AudioSeparator:
         ]
         
         try:
-            # Run Demucs
-            # capture_output=True to avoid cluttering logs unless error
-            subprocess.run(cmd, check=True, capture_output=True, text=True)
+            # Run Demucs with explicit UTF-8 encoding
+            # This prevents ASCII decode errors when the audio filename or Demucs output contains special characters
+            subprocess.run(cmd, check=True, capture_output=True, text=True, encoding='utf-8')
         except subprocess.CalledProcessError as e:
             logger.error(f"Demucs failed: {e.stderr}")
             raise RuntimeError(f"Audio separation failed: {e.stderr}")

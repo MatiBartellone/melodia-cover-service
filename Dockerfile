@@ -5,6 +5,11 @@ FROM nvidia/cuda:12.2.0-runtime-ubuntu22.04 AS base
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHONUNBUFFERED=1
 
+# Forzar codificación UTF-8 para evitar errores de ASCII
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
+ENV PYTHONIOENCODING=utf-8
+
 WORKDIR /app
 
 # Instalar Python y dependencias del sistema (ffmpeg, etc.)
