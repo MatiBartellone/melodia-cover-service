@@ -11,6 +11,15 @@ services:
       - ENVIRONMENT=development
       - LOG_LEVEL=INFO
     
+    # Configuración de GPU para RVC
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    
     # Volumen para persistir modelos de voz
     volumes:
       - voice_models:/app/models
