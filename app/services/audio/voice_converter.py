@@ -42,7 +42,8 @@ class VoiceConverter:
         index_rate: float = 0.75,
         filter_radius: int = 3,
         rms_mix_rate: float = 0.25,
-        protect: float = 0.33
+        protect: float = 0.33,
+        rvc_version: str = "v2"
     ) -> str:
         """
         Convert vocals using RVC model.
@@ -57,6 +58,7 @@ class VoiceConverter:
             filter_radius: Median filtering radius for pitch (default: 3)
             rms_mix_rate: Volume envelope mix rate (default: 0.25)
             protect: Protection for voiceless consonants (0-0.5, default: 0.33)
+            rvc_version: RVC model version ('v1' or 'v2', default: 'v2')
             
         Returns:
             str: Path to the converted audio file
@@ -67,6 +69,7 @@ class VoiceConverter:
         logger.info(f"  Index: {index_path}")
         logger.info(f"  Output: {output_path}")
         logger.info(f"  Pitch shift: {pitch_shift}")
+        logger.info(f"  RVC Version: {rvc_version}")
         
         try:
             # Verify files exist
@@ -119,8 +122,8 @@ class VoiceConverter:
                 else:
                     logger.info(f"Model already exists in specific dir: {target_path}")
             
-            # 4. Load model by name (which is the directory name)
-            logger.info(f"Loading model by name: {unique_model_name}")
+            # 4. Load model by name with correct version
+            logger.info(f"Loading model by name: {unique_model_name} (version: {rvc_version})")
             
             # Refresh available models if the new model is not known
             if hasattr(self.rvc, 'models'):
@@ -132,10 +135,12 @@ class VoiceConverter:
                         logger.info("Re-initializing RVC instance to detect new models")
                         self.rvc = RVCInference(device=self.device)
 
+            # Load model with version parameter
             try:
-                self.rvc.load_model(unique_model_name)
+                self.rvc.load_model(unique_model_name, version=rvc_version)
             except TypeError:
-                self.rvc.load_model(unique_model_name, index_path=index_path)
+                # Fallback for older versions that don't support version parameter
+                self.rvc.load_model(unique_model_name)
 
             # Manual Index Setting
             if index_path:

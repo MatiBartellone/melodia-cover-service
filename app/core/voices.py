@@ -25,6 +25,7 @@ class VoiceModelInfo(TypedDict):
     language: str
     description: str
     collection_id: str
+    rvc_version: str  # RVC version: 'v1' or 'v2'
     conversion_params: ConversionParams
 
 # Base path for voice models
@@ -40,6 +41,7 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
         "language": "español_LA",
         "description": "Alias de prueba (Usa modelo de Freddie Mercury)",
         "collection_id": "692896b68888c47152e1ee29",
+        "rvc_version": "v2",
         "conversion_params": {
             "pitch_shift": 0,        # Voz muy aguda (infantil)
             "index_rate": 0.85,      # Alta fidelidad al modelo
@@ -56,6 +58,7 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
         "language": "english",
         "description": "Voz del legendario cantante de Queen",
         "collection_id": "692896258888c47152e1ee27",
+        "rvc_version": "v2",
         "conversion_params": {
             "pitch_shift": 0,        # Mantener tono original
             "index_rate": 0.8,       # Alta fidelidad (voz muy característica)
@@ -72,6 +75,7 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
         "language": "español_LA",
         "description": "Voz de Homero Simpson en español latino",
         "collection_id": "692896948888c47152e1ee28",
+        "rvc_version": "v2",
         "conversion_params": {
             "pitch_shift": -2,       # Ligeramente más grave
             "index_rate": 0.9,       # Muy alta fidelidad (voz muy distintiva)
@@ -88,6 +92,7 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
         "language": "english",
         "description": "Voz del Rey del Pop",
         "collection_id": "692f4859cca6222a07392d76",
+        "rvc_version": "v2",
         "conversion_params": {
             "pitch_shift": 2,        # Voz más aguda característica
             "index_rate": 0.85,      # Alta fidelidad
@@ -104,6 +109,7 @@ VOICE_MODELS: dict[str, VoiceModelInfo] = {
         "language": "español_LA",
         "description": "Voz del legendario músico argentino",
         "collection_id": "692f4830cca6222a07392d75",
+        "rvc_version": "v2",
         "conversion_params": {
             "pitch_shift": 0,        # Mantener tono original
             "index_rate": 0.75,      # Balance (voz versátil)

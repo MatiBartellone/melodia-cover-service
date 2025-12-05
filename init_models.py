@@ -50,7 +50,7 @@ def get_s3_client():
         region_name='auto'
     )
 
-def download_model(s3_client, model_name):
+def download_model(s3_client, model_name, force_redownload=False):
     logger.info(f"Checking model: {model_name}")
     model_dir = MODELS_DIR / model_name
     model_dir.mkdir(parents=True, exist_ok=True)
@@ -60,9 +60,13 @@ def download_model(s3_client, model_name):
         # En R2 están bajo 'models/', pero localmente los guardamos en 'voices_rvc/'
         s3_key = f"models/{model_name}/{file_name}"
         
-        if local_path.exists():
+        if local_path.exists() and not force_redownload:
             logger.info(f"   ✓ File exists: {file_name}")
             continue
+        
+        if local_path.exists() and force_redownload:
+            logger.info(f"   🔄 Force redownload: {file_name}")
+            local_path.unlink()  # Delete old version
             
         logger.info(f"   ⬇ Downloading {file_name}...")
         
@@ -91,11 +95,16 @@ def main():
     logger.info(f"📂 Target Directory: {MODELS_DIR.absolute()}")
     logger.info("============================================================")
     
+    # Check if force redownload is enabled
+    force_redownload = os.getenv("FORCE_REDOWNLOAD_MODELS", "false").lower() == "true"
+    if force_redownload:
+        logger.warning("⚠️  FORCE_REDOWNLOAD_MODELS=true - Will redownload all models")
+    
     try:
         s3_client = get_s3_client()
         
         for model in MODELS_TO_DOWNLOAD:
-            download_model(s3_client, model)
+            download_model(s3_client, model, force_redownload=force_redownload)
             
         logger.info("🎉 All models ready!")
         
