@@ -19,41 +19,123 @@ class CatalogClient:
         self.temp_path = Path(settings.TEMP_AUDIO_PATH)
         self.temp_path.mkdir(parents=True, exist_ok=True)
     
-    async def get_song_metadata(self, song_id: str) -> Dict[str, Any]:
+    async def get_song_metadata(self, song_id: str, max_retries: int = 8) -> Dict[str, Any]:
         """
         Obtiene los metadatos de una canción desde catalog.
+        Incluye reintentos automáticos para manejar cold starts de GCR.
         
         Args:
             song_id: ID de la canción en catalog
+            max_retries: Número máximo de reintentos (default: 8)
             
         Returns:
             Dict con los metadatos de la canción
             
         Raises:
-            Exception: Si falla la consulta
+            Exception: Si falla la consulta después de todos los reintentos
         """
+        import asyncio
+        
         token = await auth_client.get_token()
         url = f"{self.base_url}/catalog/songs/{song_id}"
         
-        try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                headers = {"Authorization": f"Bearer {token}"}
+        # Códigos de estado que indican cold start o problemas temporales
+        retry_status_codes = {500, 502, 503, 504}
+        
+        last_exception = None
+        last_status_code = None
+        
+        for attempt in range(1, max_retries + 1):
+            try:
+                async with httpx.AsyncClient(timeout=30.0) as client:
+                    headers = {"Authorization": f"Bearer {token}"}
+                    
+                    if attempt == 1:
+                        logger.info(f"Fetching metadata for song {song_id} from catalog")
+                    else:
+                        logger.info(f"Retry attempt {attempt}/{max_retries} for song {song_id}")
+                    
+                    response = await client.get(url, headers=headers)
+                    
+                    # Si la respuesta es exitosa (2xx)
+                    if response.is_success:
+                        data = response.json()
+                        if attempt > 1:
+                            logger.info(f"Successfully fetched metadata for song {song_id} on attempt {attempt}")
+                        else:
+                            logger.info(f"Successfully fetched metadata for song {song_id}")
+                        return data
+                    
+                    # Si es un error que amerita retry
+                    if response.status_code in retry_status_codes:
+                        last_status_code = response.status_code
+                        logger.warning(
+                            f"Received {response.status_code} (possibly cold start) for song {song_id}, "
+                            f"attempt {attempt}/{max_retries}"
+                        )
+                        
+                        # Si no es el último intento, esperar con backoff exponencial
+                        if attempt < max_retries:
+                            # Backoff exponencial: 500ms, 1s, 2s, 4s, 8s, 16s, 32s
+                            wait_time = min(0.5 * (2 ** (attempt - 1)), 32)
+                            logger.info(f"Waiting {wait_time}s before retry...")
+                            await asyncio.sleep(wait_time)
+                            continue
+                        else:
+                            raise httpx.HTTPStatusError(
+                                f"Failed after {max_retries} retries",
+                                request=response.request,
+                                response=response
+                            )
+                    else:
+                        # Otros errores HTTP (4xx, etc.) no se reintentan
+                        response.raise_for_status()
+                        
+            except httpx.HTTPStatusError as e:
+                last_exception = e
+                last_status_code = e.response.status_code if hasattr(e, 'response') and e.response else None
                 
-                logger.info(f"Fetching metadata for song {song_id} from catalog")
+                # Si no es un código que amerita retry, lanzar inmediatamente
+                if last_status_code and last_status_code not in retry_status_codes:
+                    logger.error(f"HTTP error fetching song metadata: {last_status_code}")
+                    raise Exception(f"Failed to fetch song metadata: {last_status_code}")
                 
-                response = await client.get(url, headers=headers)
-                response.raise_for_status()
+                # Si es el último intento, lanzar
+                if attempt == max_retries:
+                    logger.error(
+                        f"HTTP error fetching song metadata after {max_retries} retries: "
+                        f"{last_status_code}"
+                    )
+                    raise Exception(f"Failed to fetch song metadata after {max_retries} retries: {last_status_code}")
                 
-                data = response.json()
-                logger.info(f"Successfully fetched metadata for song {song_id}")
-                return data
+            except httpx.RequestError as e:
+                last_exception = e
+                logger.warning(f"Request error on attempt {attempt}/{max_retries}: {str(e)}")
                 
-        except httpx.HTTPStatusError as e:
-            logger.error(f"HTTP error fetching song metadata: {e.response.status_code} - {e.response.text}")
-            raise Exception(f"Failed to fetch song metadata: {e.response.status_code}")
-        except Exception as e:
-            logger.error(f"Error fetching song metadata: {str(e)}")
-            raise Exception(f"Failed to fetch song metadata: {str(e)}")
+                # Si no es el último intento, esperar y reintentar
+                if attempt < max_retries:
+                    wait_time = min(0.5 * (2 ** (attempt - 1)), 32)
+                    logger.info(f"Waiting {wait_time}s before retry...")
+                    await asyncio.sleep(wait_time)
+                    continue
+                else:
+                    logger.error(f"Request error after {max_retries} retries: {str(e)}")
+                    raise Exception(f"Failed to fetch song metadata after {max_retries} retries: {str(e)}")
+            
+            except Exception as e:
+                last_exception = e
+                logger.error(f"Unexpected error fetching song metadata: {str(e)}")
+                raise Exception(f"Failed to fetch song metadata: {str(e)}")
+        
+        # No debería llegar aquí, pero por si acaso
+        error_msg = f"Failed to fetch song metadata after {max_retries} retries"
+        if last_status_code:
+            error_msg += f". Last status: {last_status_code}"
+        if last_exception:
+            error_msg += f". Last error: {str(last_exception)}"
+        
+        logger.error(error_msg)
+        raise Exception(error_msg)
 
     async def get_song_audio(self, song_id: str) -> str:
         """

@@ -35,38 +35,124 @@ class AuthClient:
         await self._login()
         return self._token
     
-    async def _login(self):
+    async def _login(self, max_retries: int = 8):
         """
         Realiza login en el servicio de autenticación.
+        Incluye reintentos automáticos para manejar cold starts de GCR.
+        
+        Args:
+            max_retries: Número máximo de reintentos (default: 8)
         """
+        import asyncio
+        
         url = f"{self.base_url}/auth/admin/login"
         payload = {
             "username": "melodia",
             "password": "admin"
         }
         
-        try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                response = await client.post(url, json=payload)
-                response.raise_for_status()
+        # Códigos de estado que indican cold start o problemas temporales
+        retry_status_codes = {500, 502, 503, 504}
+        
+        last_exception = None
+        last_status_code = None
+        
+        for attempt in range(1, max_retries + 1):
+            try:
+                async with httpx.AsyncClient(timeout=30.0) as client:
+                    if attempt == 1:
+                        logger.info("Attempting authentication with auth service")
+                    else:
+                        logger.info(f"Login retry attempt {attempt}/{max_retries}")
+                    
+                    response = await client.post(url, json=payload)
+                    
+                    # Si la respuesta es exitosa (2xx)
+                    if response.is_success:
+                        data = response.json()
+                        self._token = data.get("access_token")
+                        
+                        if not self._token:
+                            raise ValueError("No token found in auth response")
+                        
+                        # Asumir que el token expira en 10 horas
+                        self._token_expiry = datetime.utcnow() + timedelta(hours=10)
+                        
+                        if attempt > 1:
+                            logger.info(f"Successfully authenticated with auth service on attempt {attempt}")
+                        else:
+                            logger.info("Successfully authenticated with auth service")
+                        return
+                    
+                    # Si es un error que amerita retry
+                    if response.status_code in retry_status_codes:
+                        last_status_code = response.status_code
+                        logger.warning(
+                            f"Received {response.status_code} (possibly cold start) during login, "
+                            f"attempt {attempt}/{max_retries}"
+                        )
+                        
+                        # Si no es el último intento, esperar con backoff exponencial
+                        if attempt < max_retries:
+                            # Backoff exponencial: 500ms, 1s, 2s, 4s, 8s, 16s, 32s
+                            wait_time = min(0.5 * (2 ** (attempt - 1)), 32)
+                            logger.info(f"Waiting {wait_time}s before retry...")
+                            await asyncio.sleep(wait_time)
+                            continue
+                        else:
+                            raise httpx.HTTPStatusError(
+                                f"Failed after {max_retries} retries",
+                                request=response.request,
+                                response=response
+                            )
+                    else:
+                        # Otros errores HTTP (4xx, etc.) no se reintentan
+                        response.raise_for_status()
+                        
+            except httpx.HTTPStatusError as e:
+                last_exception = e
+                last_status_code = e.response.status_code if hasattr(e, 'response') and e.response else None
                 
-                data = response.json()
-                self._token = data.get("access_token")
+                # Si no es un código que amerita retry, lanzar inmediatamente
+                if last_status_code and last_status_code not in retry_status_codes:
+                    logger.error(f"HTTP error during login: {last_status_code}")
+                    raise Exception(f"Failed to authenticate: {last_status_code}")
                 
-                if not self._token:
-                    raise ValueError("No token found in auth response")
+                # Si es el último intento, lanzar
+                if attempt == max_retries:
+                    logger.error(
+                        f"HTTP error during login after {max_retries} retries: {last_status_code}"
+                    )
+                    raise Exception(f"Failed to authenticate after {max_retries} retries: {last_status_code}")
                 
-                # Asumir que el token expira en 1 hora (ajustar según sea necesario)
-                self._token_expiry = datetime.utcnow() + timedelta(hours=10)
+            except httpx.RequestError as e:
+                last_exception = e
+                logger.warning(f"Request error during login attempt {attempt}/{max_retries}: {str(e)}")
                 
-                logger.info("Successfully authenticated with auth service")
-                
-        except httpx.HTTPStatusError as e:
-            logger.error(f"HTTP error during login: {e.response.status_code} - {e.response.text}")
-            raise Exception(f"Failed to authenticate: {e.response.status_code}")
-        except Exception as e:
-            logger.error(f"Error during login: {str(e)}")
-            raise Exception(f"Failed to authenticate: {str(e)}")
+                # Si no es el último intento, esperar y reintentar
+                if attempt < max_retries:
+                    wait_time = min(0.5 * (2 ** (attempt - 1)), 32)
+                    logger.info(f"Waiting {wait_time}s before retry...")
+                    await asyncio.sleep(wait_time)
+                    continue
+                else:
+                    logger.error(f"Request error during login after {max_retries} retries: {str(e)}")
+                    raise Exception(f"Failed to authenticate after {max_retries} retries: {str(e)}")
+            
+            except Exception as e:
+                last_exception = e
+                logger.error(f"Unexpected error during login: {str(e)}")
+                raise Exception(f"Failed to authenticate: {str(e)}")
+        
+        # No debería llegar aquí, pero por si acaso
+        error_msg = f"Failed to authenticate after {max_retries} retries"
+        if last_status_code:
+            error_msg += f". Last status: {last_status_code}"
+        if last_exception:
+            error_msg += f". Last error: {str(last_exception)}"
+        
+        logger.error(error_msg)
+        raise Exception(error_msg)
     
     def clear_token(self):
         """Limpia el token cacheado (útil si el token es inválido)"""
